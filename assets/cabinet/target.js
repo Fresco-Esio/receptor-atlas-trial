@@ -18,13 +18,13 @@
     const def = t.def.replace(/:.*$/, '').replace(/ \((?:[A-Z0-9, &a-z]+)\)/, m => m);
     const after = /:/.test(t.def) ? cap(t.def.split(':').slice(1).join(':').trim()) + '.' : '';
     return { groups, html: `
-      <div class="topline"><a href="${back()}">← ${from ? esc(from.a.name) : 'The Cabinet'}</a><span><kbd>←</kbd> <kbd>→</kbd> walk the targets · <kbd>Esc</kbd> return</span></div>
+      <div class="topline"><a href="${back()}">← ${from ? esc(from.a.name) : 'The Cabinet'}</a></div>
       <article>
         <header class="target-head reveal">
           <div>
             <h1>${t.label}</h1>
-            <p class="lede">${esc(def)}. ${cap(word(all.length))} of ${word(AG.length)} medications ${all.length === 1 ? 'holds' : 'hold'} it${all[0] ? `, ${esc(low(all[0].name))} most tightly` : ''}.</p>
-            <p class="more">${esc(after)} ${U.archive(t) ? `<a href="${U.archive(t)}">Its entry in the Archive</a>` : ''}</p>
+            <p class="lede">${esc(def)}.${after ? ' ' + esc(after) : ''}</p>
+            ${U.archive(t) ? `<p class="more"><a href="${U.archive(t)}">Its entry in the Archive</a></p>` : ''}
           </div>
           ${FIG.receptor(t.id, 'rest', ti)}
         </header>

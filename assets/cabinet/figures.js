@@ -135,9 +135,11 @@ window.FIG = (() => {
   }
 
   /* the six forms, for the key */
-  function formMark(k) {
-    const yt = 45.5, yb = 50.5;
-    return `<svg class="memb" width="56" height="96" viewBox="0 0 56 96" aria-hidden="true"><path class="rail-line" d="M0 ${yt} H56 M0 ${yb} H56"/>${k === 'none' ? '' : k === 'scale' ? [[10, 9], [28, 21], [46, 34]].map(([x, L]) => binding('rise', x, yt, yb, L, 5, '', 1)).join('') : binding(k, 28, yt, yb, 34, 5, '', 1)}</svg>`;
+  function formMark(k, { small, twin } = {}) {
+    const H = small ? 62 : 96, yt = H / 2 - 2.5, yb = H / 2 + 2.5, L = small ? 22 : 34, r = small ? 4 : 5;
+    let m = k === 'none' ? '' : k === 'scale' ? [[10, L * .26], [28, L * .62], [46, L]].map(([x, l]) => binding('rise', x, yt, yb, l, r, '', 1)).join('') : binding(k, 28, yt, yb, L, r, '', 1);
+    if (twin) m = `<g class="twin">${m.replaceAll(' pathLength="1"', '')}</g>`;
+    return `<svg class="memb" width="56" height="${H}" viewBox="0 0 56 ${H}" aria-hidden="true"><path class="rail-line" d="M0 ${yt} H56 M0 ${yb} H56"/>${m}</svg>`;
   }
 
   /* ---------- the Archive's archetypes, with the drug in place ---------- */

@@ -1,8 +1,6 @@
 /* cabinet.html: the title plate and the twelve halls of drawer rows. */
 (() => {
-  const { T, $, G, GROUP, AG, BY, WALL, U, still, word, cap, esc, fmt, no3, actWord, term, rowSub, hallDesc, search, rail, seen, here, live, keys, lead } = CAB;
-  const tally = () => document.querySelectorAll('[data-count]').forEach(el => { el.textContent = cap(word(AG.length)); });
-  tally();
+  const { T, $, G, GROUP, AG, BY, WALL, U, still, word, cap, esc, fmt, no3, actWord, term, rowSub, search, rail, seen, here, live, keys, lead } = CAB;
 
   /* ---------- the title plate ---------- */
   const FORMS = [['scale', 'affinity', 'the longer, the tighter'], ['rise', 'agonist', 'activates'], ['partial', 'partial', 'activates, to a ceiling'], ['pam', 'pam', 'boosts the natural signal'], ['hang', 'antagonist', 'blocks, or stops reuptake'], ['inverse', 'inverse', 'pushes below rest'], ['thread', 'uncurated', 'binds, effect unrecorded'], ['none', '', 'tested, nothing bound']];
@@ -33,7 +31,6 @@
         <header class="hall-head">
           <span class="hall-num" aria-hidden="true">${g.roman}</span>
           <h2 id="hn-${g.id}">${esc(g.label)}</h2>
-          <p class="hall-desc">${hallDesc(g)}</p>
         </header>
         <div class="hall-rule"></div>
         <div class="drawers">
@@ -102,7 +99,7 @@
   const ruleSeen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.closest('.hall').classList.add('ruled'); }), { threshold: 0 });
   function watch() {
     document.querySelectorAll('.drawer').forEach(d => seen.observe(d));
-    document.querySelectorAll('.hall-desc').forEach(d => ruleSeen.observe(d));
+    document.querySelectorAll('.hall h2').forEach(d => ruleSeen.observe(d));
   }
 
   /* ---------- arriving ---------- */
@@ -151,6 +148,6 @@
   live.then(changed => {
     if (!changed) return;
     const y = scrollY; figW = 0; lastRow = null;
-    tally(); renderContents(find.value); drawHalls(); layoutRows(); watch(); scrollTo({ top: y, behavior: 'instant' }); onScroll();
+    renderContents(find.value); drawHalls(); layoutRows(); watch(); scrollTo({ top: y, behavior: 'instant' }); onScroll();
   });
 })();

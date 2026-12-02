@@ -21,6 +21,18 @@
       </div>
     </section>`;
   }
+  // The plate's key: only the marks this plate draws, each with its few words.
+  function keyHTML(a, z) {
+    const bs = [a, z].filter(Boolean).flatMap(d => T.map(t => d.b[t.id]).filter(b => b && b.n > 0));
+    const has = new Set(bs.map(FIG.form)), ri = bs.filter(b => FIG.form(b) === 'hang').map(b => b.act === 'ri');
+    const hang = ri.every(Boolean) ? ['reuptake', 'stops reuptake'] : ri.some(Boolean) ? ['antagonist', 'blocks, or stops reuptake'] : ['antagonist', 'blocks'];
+    const marks = [['scale', 'affinity', 'the longer, the tighter'], ['rise', 'agonist', 'activates'], ['partial', 'partial', 'activates, to a ceiling'], ['pam', 'pam', 'boosts the natural signal'], ['hang', ...hang], ['inverse', 'inverse', 'pushes below rest'], ['thread', 'uncurated', 'effect unrecorded']]
+      .filter(([k]) => k === 'scale' || has.has(k));
+    const li = (svg, label) => `<li>${svg}<span>${label}</span></li>`;
+    return `<ul class="legend" aria-label="Key">
+      ${z ? `<li class="pair-mark"><span class="marks">${FIG.formMark('rise', { small: true })}${FIG.formMark('rise', { small: true, twin: true })}</span><span><b>${esc(a.name)}</b> <b class="b">${esc(z.name)}</b></span></li>` : ''}
+      ${marks.map(([k, t, l]) => li(FIG.formMark(k, { small: true }), term(t, cap(l)))).join('')}</ul>`;
+  }
   function compareSay(a, z) {
     const rows = T.map(t => ({ t, x: a.b[t.id], y: z.b[t.id] }));
     const both = rows.filter(r => r.x?.n > 0 && r.y?.n > 0 && r.x.pki >= 6.5 && r.y.pki >= 6.5);
@@ -57,15 +69,15 @@
     const none = T.filter(t => a.b[t.id] && a.b[t.id].n === 0), never = T.filter(t => !a.b[t.id]);
     const name = esc(a.name);
     return `
-      <div class="topline"><a href="${U.row(a)}">← ${g.roman} · ${esc(g.label)}</a><span>${z ? '' : '<kbd>←</kbd> <kbd>→</kbd> walk · '}<kbd>Esc</kbd> return</span></div>
+      <div class="topline"><a href="${U.row(a)}">← ${g.roman} · ${esc(g.label)}</a>${z ? `<span><a href="${U.m(z)}">Turn to ${esc(z.name)}</a> · <a href="${U.m(a)}">Put it away</a></span>` : ''}</div>
       <article>
         <header class="spec-head">
           ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1><p class="no">No. ${no3(a)}</p></div>`}
           <p class="lede">${esc(z ? compareLede(a, z) : gist(a))}</p>
         </header>
         <figure class="membrane reveal"><div id="plate"></div>
-          <figcaption><span>${z ? `<b>${name}</b> in full line, <b class="b">${esc(z.name)}</b> dotted. Rises where it activates, hangs where it blocks.` : 'Rises where it activates, hangs where it blocks; a thread where the effect is unrecorded. Numbers are pKᵢ.'}</span>
-          ${z ? `<span><a class="beside" href="${U.m(z)}">Turn to ${esc(z.name)}</a> &nbsp; <a class="beside" href="${U.m(a)}">Put it away</a></span>` : `<button type="button" class="beside" id="beside">Set it beside another</button>`}</figcaption>
+          <figcaption>${keyHTML(a, z)}
+          ${z ? '' : `<button type="button" class="beside" id="beside">Set it beside another</button>`}</figcaption>
         </figure>
         ${z ? compareSay(a, z) : reads.map(holdHTML).join('')}
         <dl class="provenance">

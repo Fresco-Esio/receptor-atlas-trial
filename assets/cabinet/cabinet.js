@@ -102,18 +102,7 @@ window.CAB = (() => {
     const s = m.filter(x => x.b.pki >= 7).slice(0, 3);
     return s.length ? s.map(x => x.t.label).join(', ') : `${m[0].t.label}, weakly`;
   }
-  function hallDesc(g) {
-    const as = AG.filter(a => a.g === g.id), tally = {}; let silent = 0;
-    as.forEach(a => { const k = FIG.tightest(a, T); if (k < 0) silent++; else tally[T[k].label] = (tally[T[k].label] || 0) + 1; });
-    const top = Object.entries(tally).sort((x, y) => y[1] - x[1]);
-    const [first, second] = top;
-    let s = `${cap(word(as.length))} medications. `;
-    if (first[1] === as.length) s += `Every one of them holds ${first[0]} more tightly than anything else measured here.`;
-    else if (first[1] === 1) s += 'No two of them agree on what they hold most tightly.';
-    else s += `${cap(word(first[1]))} hold ${first[0]} most tightly${second && second[1] > 1 ? `, ${word(second[1])} ${second[0]}` : ''}${top.length > 2 || (second && second[1] === 1) ? `, and the rest scatter` : ''}.`;
-    if (silent) s += ` ${cap(word(silent))} ${silent === 1 ? 'has' : 'have'} no measured binding at these sixteen targets.`;
-    return s;
-  }
+
 
   function search(q) {
     q = q.trim().toLowerCase(); if (!q) return null;
@@ -247,5 +236,5 @@ window.CAB = (() => {
     e.viewTransition.skipTransition();
   });
 
-  return { T, RX, $, G, GROUP, AG, BY, WALL, TWALL, TRANSPORTERS, U, still, word, low, cap, esc, list, fmt, slug, param, no3, measured, termFor, actWord, verb, term, gist, rowSub, hallDesc, search, rail, seen, here, renderIndex, live, keys, page, width, lead };
+  return { T, RX, $, G, GROUP, AG, BY, WALL, TWALL, TRANSPORTERS, U, still, word, low, cap, esc, list, fmt, slug, param, no3, measured, termFor, actWord, verb, term, gist, rowSub, search, rail, seen, here, renderIndex, live, keys, page, width, lead };
 })();
