@@ -42,6 +42,15 @@
       </article>` };
   }
 
+  // The engravings keep a tall frame for the Archive's plates; side by side under a heading,
+  // the state figures are cut to the band they all draw in, so the text sits close beneath.
+  function trim(svgs) {
+    let top = Infinity, bottom = -Infinity;
+    for (const s of svgs) { try { const b = s.getBBox(); top = Math.min(top, b.y); bottom = Math.max(bottom, b.y + b.height); } catch (e) { return; } }
+    if (!(bottom > top)) return;
+    for (const s of svgs) { const [x, , w] = s.getAttribute('viewBox').split(/\s+/).map(Number); s.setAttribute('viewBox', `${x} ${top - 14} ${w} ${bottom - top + 28}`); }
+  }
+
   let t, groups, from;
   const back = () => from ? U.m(from.a, from.z) : 'cabinet.html';
   function draw() {
@@ -50,6 +59,7 @@
     document.body.dataset.room = TWALL[t.id];
     document.title = `${t.label} · The Cabinet`;
     const r = targetHTML(t); groups = r.groups; $('view').innerHTML = r.html;
+    trim(document.querySelectorAll('.states .eng'));
     rail(-1);
     return true;
   }
