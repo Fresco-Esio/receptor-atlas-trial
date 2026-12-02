@@ -81,22 +81,7 @@ window.CAB = (() => {
   };
   const term = (key, text) => `<button type="button" class="term" data-term="${key}" aria-expanded="false">${text}</button>`;
 
-  function gist(a) {
-    const m = measured(a);
-    if (!m.length) return 'No measured binding at any of these sixteen targets.';
-    const top = m.filter(x => x.b.pki >= 7).slice(0, 3);
-    if (!top.length) return `Nothing here holds tighter than pKᵢ 7; its strongest hold is ${m[0].t.label} at ${fmt(m[0].b.pki)}.`;
-    const names = top.map(x => x.t.label);
-    let s = top.length === 1 ? `Holds ${names[0]} most tightly` : `Holds ${names[0]} most tightly, then ${list(names.slice(1))}`;
-    const known = top.filter(x => x.b.act), unknown = top.filter(x => !x.b.act), verbs = known.map(x => verb(x.b));
-    if (known.length === top.length && verbs.every(v => v === verbs[0])) return `${s}. It ${verbs[0]} ${top.length === 1 ? 'it' : top.length === 2 ? 'both' : 'all three'}.`;
-    const by = {};
-    known.forEach(x => (by[verb(x.b)] ||= []).push(x.t.label));
-    const parts = Object.entries(by).map(([v, ts]) => `${v} ${list(ts)}`);
-    if (parts.length) s += `. It ${list(parts)}`;
-    if (unknown.length) s += `${parts.length ? '; what it does at ' : '. What it does at '}${list(unknown.map(x => x.t.label))} is not recorded`;
-    return s + '.';
-  }
+
   function rowSub(a) {
     const m = measured(a); if (!m.length) return 'no measured binding';
     const s = m.filter(x => x.b.pki >= 7).slice(0, 3);
@@ -236,5 +221,5 @@ window.CAB = (() => {
     e.viewTransition.skipTransition();
   });
 
-  return { T, RX, $, G, GROUP, AG, BY, WALL, TWALL, TRANSPORTERS, U, still, word, low, cap, esc, list, fmt, slug, param, no3, measured, termFor, actWord, verb, term, gist, rowSub, search, rail, seen, here, renderIndex, live, keys, page, width, lead };
+  return { T, RX, $, G, GROUP, AG, BY, WALL, TWALL, TRANSPORTERS, U, still, word, low, cap, esc, list, fmt, slug, param, no3, measured, termFor, actWord, verb, term, rowSub, search, rail, seen, here, renderIndex, live, keys, page, width, lead };
 })();

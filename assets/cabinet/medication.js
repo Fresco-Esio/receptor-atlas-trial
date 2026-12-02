@@ -1,6 +1,6 @@
 /* cabinet-medication.html: one medication, or two set side by side. */
 (() => {
-  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, no3, measured, termFor, actWord, verb, term, gist, rail, here, keys, page, width, lead } = CAB;
+  const { T, RX, $, GROUP, AG, BY, WALL, U, word, low, cap, esc, list, fmt, param, no3, measured, termFor, actWord, verb, term, rail, here, keys, page, width, lead } = CAB;
 
   const tlink = x => `<a href="${U.t(x.t)}">${x.t.label}${x.b && x.b.n ? ` <span>${fmt(x.b.pki)}</span>` : ''}</a>`;
   function stateFor(t, b) {
@@ -54,6 +54,16 @@
         <p>${z.name}: ${only('y', 'x').slice(0, 6).map(r => pv(r, 'y')).join(', ') || 'nothing the other lacks'}.</p></div>
     </section>`;
   }
+  // What it does, a line to each action, the action with the tightest hold first (pKᵢ 7 or tighter).
+  function readsHTML(a) {
+    const m = measured(a);
+    if (!m.length) return '<p class="lede">No measured binding at any of these sixteen targets.</p>';
+    const strong = m.filter(x => x.b.pki >= 7);
+    if (!strong.length) return `<p class="lede">Nothing held tighter than pKᵢ 7; its strongest hold is ${m[0].t.label} at ${fmt(m[0].b.pki)}.</p>`;
+    const by = new Map();
+    strong.forEach(x => { const k = x.b.act ? cap(verb(x.b).replace(/ at$/, '')) : 'Effect unrecorded'; if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    return `<ul class="reads">${[...by].map(([v, xs]) => `<li><span class="act">${v}</span><span class="on">${xs.slice(0, 4).map(x => `<span>${x.t.label} <span class="mono">${fmt(x.b.pki)}</span></span>`).join(', ')}${xs.length > 4 ? `, and ${word(xs.length - 4)} more` : ''}</span></li>`).join('')}</ul>`;
+  }
   function compareLede(a, z) {
     const r = T.map(t => ({ t, x: a.b[t.id], y: z.b[t.id] })).filter(q => q.x?.act && q.y?.act && q.x.n > 0 && q.y.n > 0 && Math.min(q.x.pki, q.y.pki) >= 6.5)
       .sort((p, q) => q.x.pki + q.y.pki - p.x.pki - p.y.pki);
@@ -73,7 +83,7 @@
       <article>
         <header class="spec-head">
           ${z ? `<h1 class="pair">${name} <span>${esc(z.name)}</span></h1>` : `<div><h1>${name}</h1><p class="no">No. ${no3(a)}</p></div>`}
-          <p class="lede">${esc(z ? compareLede(a, z) : gist(a))}</p>
+          ${z ? `<p class="lede">${esc(compareLede(a, z))}</p>` : readsHTML(a)}
         </header>
         <figure class="membrane reveal"><div id="plate"></div>
           <figcaption>${keyHTML(a, z)}
